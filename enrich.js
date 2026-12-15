@@ -27,9 +27,14 @@ projects[5].links=[['GitHub',gh+'vio-quadcopter-autonomy'],['VIO implementation'
 projects[6].links=[['GitHub',gh+'machine-perception-3d-vision'],['Stereo reconstruction',gh+'machine-perception-3d-vision/blob/main/projects/two_view_stereo/two_view_stereo.py'],['Neural rendering',gh+'machine-perception-3d-vision/blob/main/projects/neural_rendering/part2_code.py']];
 projects[6].pipeline=['Calibrated views','Stereo / ray sampling','Depth / radiance field','Point cloud / rendering'];
 projects[7].title=['全栈麦克纳姆轮机器人与 Web 控制台','Full-Stack Mecanum Robot & Web Console'];
-projects[7].desc=['连接网页前端、HTTP 设备接口、实时定位、自主行为与电机闭环。','Connecting a web frontend, onboard HTTP interfaces, localization, autonomy, and closed-loop motor control.'];
+projects[7].award=['MEAM 510 竞赛亚军','MEAM 510 Competition · 2nd Place'];
+projects[7].desc=['在 ESP32-S3 实车上集成 VIVE 定位、自主路径跟踪和轮速闭环控制。小车平均约 34 秒完成一圈，可通过网页遥控和监测。','Built an ESP32-S3 robot with VIVE localization, autonomous path following and closed-loop wheel control. The robot averaged about 34 seconds per lap, with a web console for live monitoring and teleoperation.'];
 projects[7].tags=['HTML / CSS / JS','HTTP','C++','ESP32-S3','PID'];
 projects[7].pipeline=['Web console','HTTP handlers','VIVE + autonomy','PID + PWM','Physical robot'];
+projects[7].bullets=[
+ ['将车体平移、旋转指令通过麦克纳姆轮运动学分配到四轮。实车结合编码器反馈和 PID 调节轮速，负载变化时跟踪误差低于 5 厘米。','Mapped translation and rotation commands to four wheel speeds using mecanum kinematics. Encoder feedback and PID control kept tracking error below 5 cm under changing loads.'],
+ ['融合 VIVE 定位和飞行时间测距，用分层状态机组织路径跟踪、沿墙行驶与任务切换，切换延迟低于 50 毫秒。','Combined VIVE localization and time-of-flight ranging with a hierarchical state machine for path following, wall following and autonomous task transitions under 50 ms.']
+];
 projects[7].bullets.push(['编写浏览器交互页面，处理方向输入、坐标模式、任务控制、参数提交与 E-STOP；使用 /params 每 100 ms 轮询定位状态。','Built browser interactions for directional input, coordinate modes, task controls, parameter submission, and E-STOP; polled /params every 100 ms for localization state.'],['在设备端把 /joy、/setvals、/params、/estop 接口连接到运动命令、目标点队列与停止处理，通过 ESP32 SoftAP 实现无线控制。','Connected /joy, /setvals, /params, and /estop handlers to motion commands, waypoint targets, and stop handling over ESP32 SoftAP.'],['C++ 电机模块实现编码器反馈、PID、输出限幅、死区补偿与 PWM；结合仓库中的 CAD / STEP / STL 模型完成硬件集成。','C++ motor modules implement encoder feedback, PID, output limits, dead-zone compensation, and PWM, supported by CAD / STEP / STL mechanical assets.']);
 projects[7].images=[{src:'media/mecanum-robot.jpg',caption:['麦克纳姆轮机器人实物 · LinkedIn','Physical mecanum-wheel robot · LinkedIn']}];
 projects[7].videos=[{id:'1RsLD61xOrgortTaw3dWSlXDEm8GfMi7w',poster:'media/mecanum-competition.webp',title:['最终比赛演示','Final competition demonstration']}];
@@ -62,3 +67,43 @@ projects[1].bullets=[
 ];
 projects[1].links.unshift(['GitHub · Source & architecture','https://github.com/Ruhsjw/g1-humanoid-autonomy'],['Setup & evaluation','https://github.com/Ruhsjw/g1-humanoid-autonomy/blob/main/docs/SETUP.md']);
 projects[1].note=['课程实践与系统集成项目。公开仓库包含精选源代码、接口与复现指南；不打包模型权重或完整仿真依赖。可选融合使用 Gazebo 运动增量，参考足球行为保存首次球与球门估计。','Course-based implementation and system integration. The public repository contains curated source, interface contracts and setup guidance; weights and the full simulator are excluded. Optional fusion uses Gazebo motion increments, and the reference soccer behavior caches initial ball and goal estimates.'];
+
+const pandaRepo = gh + 'panda-pick-and-place';
+const pandaProject = {
+  cat: 'robotics', date: '2026.12',
+  award: ['MEAM 5200 决赛亚军', 'MEAM 5200 Final Round · 2nd Place'],
+  title: ['Franka Panda 视觉抓取与堆叠', 'Franka Panda Pick and Place'],
+  desc: [
+    '将同一套 ROS 抓取程序从 Gazebo 迁移到真实机械臂。仿真中叠起四块积木，决赛中，实机叠起的三块积木获得计分。',
+    'Ran the same ROS pick-and-place program in Gazebo and on a physical Panda. The simulation stacked four blocks. In the final, our team scored a three-cube tower.'
+  ],
+  tags: ['Sim-to-Real', 'Python', 'ROS', 'Gazebo', 'Franka Panda', 'Inverse kinematics'],
+  pipeline: ['Wrist camera', 'Base frame', 'IK feasibility', 'Grasp', 'Stack'],
+  bullets: [
+    ['将腕部相机检测到的积木位姿转换到机械臂基座坐标系，结合逆运动学筛选可达的接近位姿与垂直抓取位姿。',
+     'Transformed block poses from the wrist camera into the robot base frame. Used inverse kinematics to check both the approach and the vertical grasp before moving.'],
+    ['对比四台实验机械臂的相机读数，发现其中一台相机报告的距离仅为实际值的约 42%。利用已知台面高度检查尺度，在扫描高度旋转手腕估计横向偏差。',
+     'Compared camera readings across four lab arms. One camera reported distances at about 42% of their true value. Used the known pad height to check scale and a wrist rotation at scan height to estimate lateral error.'],
+    ['从实机抓偏的照片和夹爪开度定位误差。以台面几何和积木层数确定抓取高度，将抓取点沿基座 X 轴向外修正 15 毫米，并在修正后重新检查可达性。',
+     'Used gripper readings and off-center grasps to diagnose missed picks. Set grasp height from pad geometry and block level, shifted the grasp 15 mm along the base X axis, and checked reachability again.'],
+    ['记录上一次实际释放高度，下一块放置目标提高 50 毫米。松爪后先垂直抬起再横移，避免碰到已经堆好的积木。',
+     'Tracked the last release height and added 50 mm for each new layer. Lifted the gripper vertically before moving sideways to clear the tower.']
+  ],
+  thumb: 'media/panda-arena.jpg',
+  videos: [
+    {id:'1w2wYG5L0N_Ua8f7yjPX1aKoxAiHtPvYC', poster:'media/panda-sim.jpg', title:['Gazebo 仿真 · 四块积木','Gazebo simulation · Four blocks']},
+    {id:'1UibVeBGtvD0XNMO7v-veZOd_V9g9JncW', poster:'media/panda-final.jpg', title:['实机决赛 · 三层计分塔','Competition final · Three scored cubes']}
+  ],
+  images: [
+    {src:'media/panda-static-pad.jpg',caption:['静态区的积木分布与层高','Static blocks at two different heights']},
+    {src:'media/panda-grasp.jpg',caption:['夹爪偏向靠近基座的一侧，实机抓取点需向外修正','Off-center grasp on the near face of a cube before the 15 mm adjustment']}
+  ],
+  links: [['GitHub',pandaRepo],['Competition code',pandaRepo+'/blob/main/final.py'],['Sim-to-real notes',pandaRepo+'/blob/main/docs/sim-to-real.md'],['Hardware logs',pandaRepo+'/tree/main/logs'],['Videos on GitHub',pandaRepo+'/tree/main/videos']],
+  note: ['课程环境提供正逆运动学求解器及机械臂控制接口。项目仓库记录了比赛策略、实机调试过程与测试日志。',
+         'The course supplied the kinematics solvers and arm interface. The repository contains the competition routine, hardware logs and changes made during transfer.']
+};
+projects.push(pandaProject);
+
+// Keep existing numeric project URLs stable when changing the display order.
+const featuredProjects = [pandaProject, projects[7]];
+const projectOrder = [...featuredProjects, ...projects.filter(p => !featuredProjects.includes(p))];
