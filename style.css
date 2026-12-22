@@ -7,3 +7,6 @@
 .project-award{color:var(--green);font-size:13px;font-weight:600}
 .project-meta:has(.project-award){align-items:baseline;row-gap:3px}
 @media(max-width:600px){.project-award{flex-basis:100%;font-size:12px}}
+.publication-status{color:var(--green);font-weight:600}
+.publication-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px}
+.project-publication .citation strong:first-child{color:var(--ink);font-weight:600}

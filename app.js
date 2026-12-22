@@ -10,9 +10,18 @@ function paperGallery(p){
 }
 function projectPublication(p){
  if(!p.publication)return '';
- const citation=document.querySelector(`${p.publication} .citation`);
- if(!citation)return '';
- return `<aside class="project-publication" aria-label="${lang?'Project output: publication':'项目产出：论文'}"><div class="publication-heading"><h4>${lang?'Project output · Publication':'项目产出 · 论文'}</h4><span class="publication-status">${lang?'To appear':'待发表 · To appear'}</span></div><p class="citation">${citation.innerHTML}</p><a class="research-project-link" href="#research">${lang?'View publication details ↗':'查看论文栏目 ↗'}</a></aside>`;
+ const article=document.querySelector(p.publication);
+ if(!article)return '';
+ const status=article.querySelector('.publication-status').textContent;
+ const title=article.querySelector('h3').textContent;
+ const citation=article.querySelector('.citation').innerHTML;
+ const links=article.querySelector('.publication-links').cloneNode(true);
+ links.querySelector('[data-project]')?.remove();
+ return `<aside class="project-publication" aria-label="${lang?'Related publication':'相关论文'}">
+  <div class="publication-heading"><h4>${lang?'Related publication':'相关论文'}</h4><span class="publication-status">${esc(status)}</span></div>
+  <p class="citation"><strong>${esc(title)}</strong><br>${citation}</p>
+  ${links.outerHTML}
+ </aside>`;
 }
 function stackDetail(){
  return `<section id="fullstack" class="stack-detail"><h4>${lang?'Full-stack implementation':'全栈实现'}</h4>${stackLayers.map(l=>`<article><h5>${esc(pick(l.label))} · ${esc(pick(l.title))}</h5><p>${esc(pick(l.text))}</p>${external(pick(l.evidence),codeBase+l.file)}</article>`).join('')}</section>`;
